@@ -1,0 +1,42 @@
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: weather_db
+    environment:
+      POSTGRES_DB: weather_db
+      POSTGRES_USER: symfony
+      POSTGRES_PASSWORD: symfony_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  cache:
+    image: redis:7-alpine
+    container_name: weather_cache
+    ports:
+      - "6379:6379"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: weather_app
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8000:8000"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    depends_on:
+      - db
+      - cache
+    environment:
+      DATABASE_URL: "postgresql://symfony:symfony_password@db:5432/weather_db?serverVersion=16&charset=utf8"
+      MESSENGER_TRANSPORT_DSN: "redis://cache:6379/messages"
+      REDIS_URL: "redis://cache:6379"
+
+volumes:
+  pgdata:

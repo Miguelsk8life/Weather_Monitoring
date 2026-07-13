@@ -1,0 +1,11 @@
+framework:
+    messenger:
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+            
+            # DEFINIMOS EL RECEPTOR QUE FALTA AQUÍ:
+            scheduler_default:
+                dsn: 'scheduler://default'
+
+        routing:
+            'App\Message\ConsumeWeatherMessage': async
